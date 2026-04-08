@@ -1,35 +1,49 @@
-## Project Overview
+# Google Drive Folder Downloader
 
-This is a Google Drive dataset downloader tool that handles large-scale downloads from Google Drive folders while dealing with rate limiting and quota issues. The main components are:
+A Google Drive dataset downloader tool that handles large-scale downloads from Google Drive folders while dealing with rate limiting and quota issues.
 
+## Components
+
+- **run.sh**: Interactive runner script — auto-activates the uv virtual environment and walks you through the full workflow
 - **gdrive_link_extractor.py**: Uses Google Drive API to extract file metadata and generate download links from nested folders
 - **robust_downloader.py**: Multi-threaded downloader with retry logic, rate limiting, and fallback methods
 - **download_script.sh**: Generated bash script with gdown commands (created by link extractor)
 
-## Setup Commands
+## Prerequisites
+
+- Python 3.10+
+- [uv](https://docs.astral.sh/uv/) — fast Python package manager
+- `credentials.json` from Google Cloud Console (see [Google Drive API Setup](#google-drive-api-setup) below)
+
+## Quick Start
+
+The easiest way to use this tool is through the interactive runner:
 
 ```bash
+./run.sh
+```
+
+`run.sh` will automatically:
+1. Activate (or create) the `.venv` uv virtual environment
+2. Install any missing dependencies
+3. Prompt you for a Google Drive folder URL, download path, and concurrency
+4. Extract links and download all files
+
+## Manual Setup (without run.sh)
+
+```bash
+# Create and activate the uv virtual environment
+uv venv
+source .venv/bin/activate
+
 # Install dependencies
-pip install -r requirements.txt
+uv pip install -r requirements.txt
 
 # First-time Google API setup (requires credentials.json from Google Cloud Console)
 python gdrive_link_extractor.py "https://drive.google.com/drive/folders/YOUR_FOLDER_ID"
 
 # Download with robust retry logic (recommended)
 python robust_downloader.py gdrive_links.json
-```
-
-## Common Development Tasks
-
-```bash
-# Extract links from a Google Drive folder
-python gdrive_link_extractor.py "folder_url"
-
-# Download using the robust downloader (handles rate limits)
-python robust_downloader.py gdrive_links.json
-
-# Alternative: Use generated bash script (less robust)
-./download_script.sh
 ```
 
 ## Architecture Notes
@@ -60,15 +74,6 @@ Both scripts maintain the original Google Drive folder hierarchy in the local fi
 - Rate limiting delays are configurable via `base_delay` and `max_delay`
 - Google Drive API scopes are read-only for security
 
-# Google Drive Link Extractor Setup
-
-## Prerequisites
-
-1. Install required packages:
-```bash
-pip install -r requirements.txt
-```
-
 ## Google Drive API Setup
 
 ### Step 1: Create Google Cloud Project
@@ -86,12 +91,7 @@ pip install -r requirements.txt
 4. Download the JSON file
 5. Rename it to `credentials.json` and place it in this directory
 
-### Step 3: Run the Script
-```bash
-python gdrive_link_extractor.py "https://drive.google.com/drive/folders/YOUR_FOLDER_ID"
-```
-
-## First Run
+### Step 3: First Run
 - The script will open a browser for authentication
 - Grant permissions to read your Google Drive
 - A `token.json` file will be created for future runs
@@ -100,13 +100,9 @@ python gdrive_link_extractor.py "https://drive.google.com/drive/folders/YOUR_FOL
 - `gdrive_links.json` - All file metadata and links
 - `download_script.sh` - Executable script with gdown commands
 
-## Usage Example
-```bash
-python gdrive_link_extractor.py "https://drive.google.com/drive/folders/1jGt10bwTbhEZuGXLyvrCuxOI0cBqQ1FS"
-./download_script.sh
-```
-
 ## Troubleshooting
+
 - If you get permission errors, make sure the folder is publicly accessible or you have access to it
 - For private folders, ensure you're authenticated with the correct Google account
 - Delete `token.json` if you need to re-authenticate
+- See [download_alternatives.md](download_alternatives.md) for solutions to "Too Many Users" errors
